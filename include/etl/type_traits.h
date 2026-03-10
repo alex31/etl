@@ -641,47 +641,9 @@ namespace etl
 #endif
 
   //***************************************************************************
-  /// is_class
-  namespace private_type_traits
-  {
-    template <typename T> char test(int T::*); // Match for classes.
-
-    struct dummy { char c[2]; };
-    template <typename T> dummy test(...);     // Match for non-classes.
-  }
-
-  template <typename T>
-  struct is_class : etl::bool_constant<sizeof(private_type_traits::test<T>(0)) == 1U> {};
-
-#if ETL_USING_CPP17
-  template <typename T>
-  inline constexpr bool is_class_v = is_class<T>::value;
-#endif
-
-  //***************************************************************************
+  
   /// is_base_of
-#if ETL_USING_CPP11
-  namespace private_type_traits
-  {
-    template<typename B>
-    etl::true_type test_ptr_conv(const volatile B*);
-    template<typename>
-    etl::false_type test_ptr_conv(const volatile void*);
 
-    template<typename B, typename D>
-    auto test_is_base_of(int) -> decltype(test_ptr_conv<B>(static_cast<D*>(nullptr)));
-    template<typename, typename>
-    auto test_is_base_of(...) -> etl::true_type; // private or ambiguous base
-  }
-
-  template<typename TBase, typename TDerived>
-  struct is_base_of: etl::integral_constant<
-    bool,
-    etl::is_class<TBase>::value &&
-    etl::is_class<TDerived>::value &&
-    decltype(private_type_traits::test_is_base_of<TBase, TDerived>(0))::value
-    > {};
-#else
   template<typename TBase,
            typename TDerived,
            const bool IsFundamental = (etl::is_fundamental<TBase>::value || etl::is_fundamental<TDerived>::value || etl::is_array<TDerived>::value)>
@@ -703,11 +665,29 @@ namespace etl
   {
     static const bool value = false;
   };
-#endif
+
 
 #if ETL_USING_CPP17
   template <typename T1, typename T2>
   inline constexpr bool is_base_of_v = is_base_of<T1, T2>::value;
+#endif
+
+  //***************************************************************************
+  /// is_class
+  namespace private_type_traits
+  {
+    template <typename T> char test(int T::*); // Match for classes.
+
+    struct dummy { char c[2]; };
+    template <typename T> dummy test(...);     // Match for non-classes.
+  }
+
+  template <typename T>
+  struct is_class : etl::bool_constant<sizeof(private_type_traits::test<T>(0)) == 1U> {};
+
+#if ETL_USING_CPP17
+  template <typename T>
+  inline constexpr bool is_class_v = is_class<T>::value;
 #endif
 
   //***************************************************************************
